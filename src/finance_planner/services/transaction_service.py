@@ -35,3 +35,7 @@ class TransactionService:
             raise TransactionNotFoundError(tx_id)
         await self.repo.delete(orm)
         await self.session.commit()
+
+    async def list_all(self) -> list[TransactionRead]:
+        orms = await self.repo.list_all()
+        return [TransactionRead.model_validate(orm) for orm in orms]
