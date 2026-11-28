@@ -8,6 +8,8 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from finance_planner.config import settings
 from finance_planner.models.base import Base
+from finance_planner.models.budget import Budget  # noqa: F401
+from finance_planner.models.transaction import Transaction  # noqa: F401
 
 config = context.config
 config.set_main_option("sqlalchemy.url", settings.database_url)
