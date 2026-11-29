@@ -8,7 +8,7 @@ from finance_planner.services.analytics_service import AnalyticsService
 
 router = APIRouter(prefix="/analytics", tags=["analytics"])
 
-@router.get("/by-category", response_model=list[CategorySum])
+@router.get("/by-category",response_model=list[CategorySum])
 async def get_by_category(
         start: date = Query(...),
         end: date = Query(...),
