@@ -4,6 +4,7 @@ from fastapi.responses import JSONResponse
 from finance_planner.api.budgets import router as budget_router
 from finance_planner.api.health import router as health_router
 from finance_planner.api.transactions import router as transactions_router
+from finance_planner.api.analytics import router as analytics_router
 from finance_planner.services.exceptions import (
     BudgetAlreadyExistsError,
     BudgetNotFoundError,
@@ -45,3 +46,5 @@ app.include_router(health_router)
 app.include_router(transactions_router)
 
 app.include_router(budget_router)
+
+app.include_router(analytics_router)

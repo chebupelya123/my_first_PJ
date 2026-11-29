@@ -45,4 +45,5 @@ build-backend = "hatchling.build"
 packages = ["src/finance_planner"]
 [tool.ruff.lint.per-file-ignores]
 "src/finance_planner/db/migrations/versions/*" = ["E501", "W291"]
+"src/finance_planner/api/*.py" = ["B008"]
 

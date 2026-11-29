@@ -9,14 +9,14 @@ router = APIRouter(prefix="/budgets", tags=["budgets"])
 @router.post("", response_model=BudgetRead, status_code=status.HTTP_201_CREATED)
 async def create_budget(
     payload: BudgetCreate,
-    service:BudgetService = Depends(get_budget_service),  # noqa: B008
+    service:BudgetService = Depends(get_budget_service),
 ) -> BudgetRead:
     return await service.create(payload)
 
 @router.get("/{budget_id}", response_model=BudgetRead)
 async def get_budget(
     budget_id: int,
-    service: BudgetService = Depends(get_budget_service),  # noqa: B008
+    service: BudgetService = Depends(get_budget_service),
 ) -> BudgetRead:
     result = await service.get(budget_id)
     if result is None:
@@ -28,7 +28,7 @@ async def get_budget(
 
 @router.get("", response_model=list[BudgetRead])
 async def list_budgets(
-    service: BudgetService = Depends(get_budget_service),  # noqa: B008
+    service: BudgetService = Depends(get_budget_service),
 ) -> list[BudgetRead]:
     return await service.list_all()
 
@@ -36,13 +36,13 @@ async def list_budgets(
 async def update_budget(
     budget_id: int,
     payload: BudgetCreate,
-    service: BudgetService = Depends(get_budget_service),  # noqa: B008
+    service: BudgetService = Depends(get_budget_service),
 ) -> BudgetRead:
     return await service.update(budget_id, payload)
 
 @router.delete("/{budget_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_budget(
     budget_id: int,
-    service: BudgetService = Depends(get_budget_service),  # noqa: B008
+    service: BudgetService = Depends(get_budget_service),
 ) -> None:
     await service.delete(budget_id)

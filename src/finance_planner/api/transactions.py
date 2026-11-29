@@ -10,14 +10,14 @@ router = APIRouter(prefix="/transactions", tags=["transactions"])
 @router.post("", response_model=TransactionRead, status_code=status.HTTP_201_CREATED)
 async def create_transaction(
     payload: TransactionCreate,
-    service: TransactionService = Depends(get_transaction_service),  # noqa: B008
+    service: TransactionService = Depends(get_transaction_service),
 ) -> TransactionRead:
     return await service.create(payload)
 
 @router.get("/{tx_id}", response_model=TransactionRead)
 async def get_transaction(
     tx_id: int,
-    service: TransactionService = Depends(get_transaction_service),  # noqa: B008
+    service: TransactionService = Depends(get_transaction_service),
 ) -> TransactionRead:
     result = await service.get(tx_id)
     if result is None:
@@ -29,7 +29,7 @@ async def get_transaction(
 
 @router.get("", response_model=list[TransactionRead])
 async def list_transactions(
-    service: TransactionService = Depends(get_transaction_service),  # noqa: B008
+    service: TransactionService = Depends(get_transaction_service),
 ) -> list[TransactionRead]:
     return await service.list_all()
 
@@ -37,13 +37,13 @@ async def list_transactions(
 async def update_transaction(
     tx_id: int,
     payload: TransactionCreate,
-    service: TransactionService = Depends(get_transaction_service),  # noqa: B008
+    service: TransactionService = Depends(get_transaction_service),
 ) -> TransactionRead:
     return await service.update(tx_id, payload)
 
 @router.delete("/{tx_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_transaction(
     tx_id: int,
-    service: TransactionService = Depends(get_transaction_service),  # noqa: B008
+    service: TransactionService = Depends(get_transaction_service),
 ) -> None:
     await service.delete(tx_id)
