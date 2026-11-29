@@ -1,10 +1,10 @@
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
+from finance_planner.api.analytics import router as analytics_router
 from finance_planner.api.budgets import router as budget_router
 from finance_planner.api.health import router as health_router
 from finance_planner.api.transactions import router as transactions_router
-from finance_planner.api.analytics import router as analytics_router
 from finance_planner.services.exceptions import (
     BudgetAlreadyExistsError,
     BudgetNotFoundError,
