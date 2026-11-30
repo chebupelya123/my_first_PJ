@@ -6,6 +6,7 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from finance_planner.services.analytics_service import AnalyticsService
+from finance_planner.services.budget_service import BudgetService
 
 
 class SumByCategoryInput(BaseModel):
@@ -39,11 +40,37 @@ def build_sum_by_category_tool(session: AsyncSession) -> StructuredTool:
         name="sum_by_category",
         description=(
             "Сумма расходов по категориям за период. "
-            "Возвращает список категорий с суммами и общий итог. "
-            "Используй, когда пользователь спрашивает "
-            "'сколько я потратил на X' или 'расходы за период'."
+            "Аргументы: start, end — даты в формате YYYY-MM-DD. "
+            "Если пользователь говорит 'в январе 2025', передай "
+            "start='2025-01-01', end='2025-01-31'. "
+            "Если 'в этом месяце' — используй текущий месяц. "
+            "Используй для вопросов 'сколько я потратил', 'расходы за период'."
         ),
         args_schema=SumByCategoryInput,
     )
+
+class CheckBudgetsInput(BaseModel):
+    month: date
+
+async def _check_budgets_impl(session: AsyncSession,month:date) -> dict:
+    result = await BudgetService(session).check_budgets(month)
+    return {"items": result}
+
+
+def build_check_budgets_tool(session: AsyncSession) -> StructuredTool:
+    async def _call(month: date) -> dict:
+        return await _check_budgets_impl(session, month)
+    return StructuredTool(
+        coroutine=_call,
+        name="check_budgets",
+        description=(
+            "Проверить, превышены ли бюджеты за месяц. "
+            "Аргумент: month — дата первого числа месяца (YYYY-MM-01). "
+            "Возвращает список категорий с бюджетом, фактом и флагом 'over'. "
+            "Используй для вопросов 'где я перерасходую', 'превышен ли бюджет'."
+        ),
+        args_schema=CheckBudgetsInput,
+    )
+
 
 

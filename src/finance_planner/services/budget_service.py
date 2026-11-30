@@ -1,9 +1,12 @@
+from datetime import date, timedelta
+from decimal import Decimal
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from finance_planner.repositories.budget_repo import BudgetRepository
 from finance_planner.schemas.budget import BudgetCreate, BudgetRead
+from finance_planner.services.analytics_service import AnalyticsService
 from finance_planner.services.exceptions import (
     BudgetAlreadyExistsError,
     BudgetNotFoundError,
@@ -56,3 +59,31 @@ class BudgetService:
             raise BudgetNotFoundError(budget_id)
         await self.repo.delete(orm)
         await self.session.commit()
+
+    async def check_budgets(self, month: date) -> list[dict]:
+        budgets = await self.repo.list_all()
+        month_budgets = [b for b in budgets if b.month == month]
+
+        analytics = AnalyticsService(self.session)
+        start = month.replace(day=1)
+
+        if month.month == 12:
+            end = date(month.year + 1, 1, 1) - timedelta(days=1)
+        else:
+            end = date(month.year, month.month +1, 1) - timedelta(days=1)
+
+        facts = await analytics.sum_by_category(start, end)
+
+        result = []
+        for b in month_budgets:
+            fact = facts.get(b.category, Decimal("0"))
+            result.append({
+                "category": b.category,
+                "budget": str(b.amount),
+                "fact": str(fact),
+                "over": fact > b.amount,
+            })
+        return result
+
+
+
