@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from finance_planner.db.engine import SessionLocal
 from finance_planner.services.analytics_service import AnalyticsService
 from finance_planner.services.budget_service import BudgetService
+from finance_planner.services.secret_service import SecretService
 from finance_planner.services.transaction_service import TransactionService
 
 
@@ -30,3 +31,8 @@ async def get_analytics_service(
     session: AsyncSession = Depends(get_session),
 ) -> AnalyticsService:
     return AnalyticsService(session)
+
+async def get_secret_service(
+        session: AsyncSession = Depends(get_session),
+) -> SecretService:
+    return SecretService(session)
