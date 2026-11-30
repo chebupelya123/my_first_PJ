@@ -2,6 +2,7 @@ import httpx
 from nicegui import ui
 
 from finance_planner.ui.analytics_tab import render_analytics_tab
+from finance_planner.ui.vault_tab import render_vault_tab
 
 API_BASE = "http://127.0.0.1:8000"
 
@@ -105,6 +106,7 @@ async def index() -> None:
         tab_ops = ui.tab("Операции")
         tab_budgets = ui.tab("Бюджеты")
         tab_analytics = ui.tab("Аналитика")
+        tab_vault = ui.tab("Блокнот")
 
     with ui.tab_panels(tabs, value=tab_ops).classes("w-full"):
         with ui.tab_panel(tab_ops):
@@ -115,6 +117,9 @@ async def index() -> None:
 
         with ui.tab_panel(tab_analytics):
             await render_analytics_tab()
+
+        with ui.tab_panel(tab_vault):
+            await render_vault_tab()
 
 
 
