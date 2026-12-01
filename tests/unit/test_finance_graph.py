@@ -63,7 +63,7 @@ async def test_agent_uses_forecast_balance(session: AsyncSession) -> None:
         comment=None, account="card", occurred_on=date(2025, 1, 1),
     ))
     session.add(Transaction(
-        amount=Decimal("100.00"), kind="expense", category="food",
+        amount=Decimal("100.00"), kind="exxpense", category="food",
         comment=None, account="card", occurred_on=date(2025, 1, 15),
     ))
     await session.commit()
@@ -75,3 +75,23 @@ async def test_agent_uses_forecast_balance(session: AsyncSession) -> None:
     answer = result["messages"][-1].content
     # TODO 2: проверить, что ответ содержит "хватит" или "достаточно" или "9900" или "прогноз"
     assert "хватит" in answer.lower() or "достаточно" in answer.lower() or "9900" in answer
+
+@pytest.mark.asyncio
+async def test_agent_uses_savings_plan(session: AsyncSession) -> None:
+    session.add(Transaction(
+        amount=Decimal("5000.00"), kind="income", category="salary",
+        comment=None, account="card", occurred_on=date(2025, 1, 1),
+    ))
+    await session.commit()
+
+    graph = build_graph(session)
+    result = await graph.ainvoke({
+        "messages": [HumanMessage(
+            content="Сколько мне откладывать в месяц, чтобы накопить 50000 к декабрю 2026?"
+        )],
+    })
+    answer = result["messages"][-1].content
+    print(f"ANSWER: {answer}")
+
+    assert ("откладывать" in answer.lower() or "месяц" in answer.lower()
+            or "50000" in answer.lower() or "накопить" in answer.lower())

@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from finance_planner.agents.finance_agent.tools import (
     build_check_budgets_tool,
     build_forecast_balance_tool,
+    build_saving_plan_tool,
     build_sum_by_category_tool,
 )
 
@@ -22,8 +23,8 @@ def build_graph(session: AsyncSession):
     tools = [
         build_sum_by_category_tool(session),
         build_check_budgets_tool(session),
-        build_forecast_balance_tool(session)
-
+        build_forecast_balance_tool(session),
+        build_saving_plan_tool(session)
     ]
     llm = ChatOllama(model="qwen2.5:7b", temperature=0).bind_tools(tools)
 

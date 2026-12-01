@@ -106,4 +106,66 @@ class AnalyticsService:
         }
 
 
+    async def savings_plan(
+            self, target_amount: Decimal, target_date: date
+    ) -> dict:
+        today = date.today()
+        if target_date <= today:
+            return {"error": "target_date must be in the future"}
+
+        # 1. Текущий баланс (income - expense за всё время)
+        stmt = select(
+            func.sum(Transaction.amount).filter(Transaction.kind == "income").label("income"),
+            func.sum(Transaction.amount).filter(Transaction.kind == "expense").label("expense"),
+        )
+        result = await self.session.execute(stmt)
+        row = result.one()
+        income_total = row.income or Decimal("0")
+        expense_total = row.expense or Decimal("0")
+        current = income_total - expense_total
+
+        need = target_amount - current
+        if need <= 0:
+            return {
+                "message": "Goal already achieved",
+                "current": str(current),
+                "target": str(target_amount),
+            }
+
+        # 2. Сколько месяцев осталось
+        days_left = (target_date - today).days
+        months_left = max(int(days_left / 30), 1)
+
+        # 3. Ежемесячный взнос
+        monthly_saving = need / Decimal(months_left)
+
+        # 4. Средний месячный доход за 3 месяца
+        three_months_ago = today - timedelta(days=90)
+        stmt_income = select(func.sum(Transaction.amount)).where(
+            Transaction.kind == "income",
+            Transaction.occurred_on >= three_months_ago,
+            Transaction.occurred_on <= today,
+        )
+        result_income = await self.session.execute(stmt_income)
+        total_income_3m = result_income.scalar() or Decimal("0")
+        avg_monthly_income = total_income_3m / Decimal("3")
+
+        # 5. Выполнимо ли?
+        is_feasible = monthly_saving <= avg_monthly_income * Decimal("0.5")
+
+        return {
+            "target": str(target_amount),
+            "current": str(current),
+            "need": str(need),
+            "months_left": months_left,
+            "monthly_saving": str(monthly_saving),
+            "avg_monthly_income": str(avg_monthly_income),
+            "is_feasible": is_feasible,
+        }
+
+
+
+
+
+
 

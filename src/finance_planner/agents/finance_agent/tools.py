@@ -97,6 +97,34 @@ def build_forecast_balance_tool(session: AsyncSession) -> StructuredTool:
 
     )
 
+class SavingPlanInput(BaseModel):
+    target_amount: Decimal
+    target_date: date
+
+async def _saving_plan_impl(
+        session: AsyncSession, target_amount: Decimal, target_date: date
+) -> dict:
+    return await AnalyticsService(session).savings_plan(target_amount, target_date)
+
+
+def build_saving_plan_tool(session: AsyncSession) -> StructuredTool:
+    async def _call(target_amount: Decimal, target_date: date) -> dict:
+        return await _saving_plan_impl(session, target_amount, target_date)
+
+    return StructuredTool(
+        coroutine=_call,
+        name="saving_plan",
+        description=(
+            "План накоплений: сколько откладывать в месяц, чтобы накопить target_amount к target_date. "
+        "Аргументы: target_amount (Decimal), target_date (YYYY-MM-DD). "
+        "ВАЖНО: target_date — это КОНЕЦ периода. "
+        "Пример: 'к декабрю 2025' → target_date='2025-12-31' (НЕ '2025-12-01'). "
+        "Если пользователь говорит 'к концу месяца', используй последний день месяца. "
+        ),
+        args_schema=SavingPlanInput,
+    )
+
+
 
 
 
