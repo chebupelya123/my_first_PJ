@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from sqlalchemy import func, select
@@ -76,4 +76,34 @@ class AnalyticsService:
             month: income.get(month, Decimal("0")) - expense.get(month, Decimal("0"))
             for month in all_months
         }
+
+    async def forecast_balance(self, start: date, end: date) -> dict:
+        thirty_days_ago = start - timedelta(days=30)
+        expenses = await self.sum_by_category(thirty_days_ago,start)
+        total_expense = sum(expenses.values(), Decimal("0"))
+        avg_daily = total_expense / 30 if total_expense else Decimal("0")
+
+        days_left = (end - start).days +1
+        forecast_expense = avg_daily * days_left
+
+
+        stmt = select(
+            func.sum(Transaction.amount).filter(Transaction.kind == "income").label("income"),
+            func.sum(Transaction.amount).filter(Transaction.kind == "expense").label("expense"),
+        )
+        result = await self.session.execute(stmt)
+        row = result.one()
+        income = row.income or Decimal("0")
+        expense = row.expense or Decimal("0")
+
+        current_balance = income - expense
+
+        return {
+            "forecast": str(current_balance - forecast_expense),
+            "avg_daily_expense": str(avg_daily),
+            "days_left": days_left,
+            "is_enough": (current_balance - forecast_expense) > 0,
+        }
+
+
 

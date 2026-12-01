@@ -54,3 +54,24 @@ async def test_agent_uses_check_budgets(session: AsyncSession) -> None:
     })
     answer = result["messages"][-1].content
     assert "food" in answer.lower() or "превыш" in answer.lower()
+
+
+@pytest.mark.asyncio
+async def test_agent_uses_forecast_balance(session: AsyncSession) -> None:
+    session.add(Transaction(
+        amount=Decimal("10000.00"), kind="income", category="salary",
+        comment=None, account="card", occurred_on=date(2025, 1, 1),
+    ))
+    session.add(Transaction(
+        amount=Decimal("100.00"), kind="expense", category="food",
+        comment=None, account="card", occurred_on=date(2025, 1, 15),
+    ))
+    await session.commit()
+
+    graph = build_graph(session)
+    result = await graph.ainvoke({
+        "messages": [HumanMessage(content="Хватит ли мне денег до конца января 2025?")],
+    })
+    answer = result["messages"][-1].content
+    # TODO 2: проверить, что ответ содержит "хватит" или "достаточно" или "9900" или "прогноз"
+    assert "хватит" in answer.lower() or "достаточно" in answer.lower() or "9900" in answer

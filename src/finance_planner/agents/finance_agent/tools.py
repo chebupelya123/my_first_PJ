@@ -72,5 +72,33 @@ def build_check_budgets_tool(session: AsyncSession) -> StructuredTool:
         args_schema=CheckBudgetsInput,
     )
 
+class ForecastBalanceInput(BaseModel):
+    start: date
+    end: date
+
+async def _forecast_balance_impl(session: AsyncSession, start: date, end: date) -> dict:
+    return await AnalyticsService(session).forecast_balance(start, end)
+
+def build_forecast_balance_tool(session: AsyncSession) -> StructuredTool:
+    async def _call(start: date, end: date) -> dict:
+        return await _forecast_balance_impl(session, start, end)
+
+    return StructuredTool(
+        coroutine=_call,
+        name="forecast_balance",
+        description=(
+            "Прогноз баланса на конец периода. "
+            "Аргументы: start, end — даты (YYYY-MM-DD). "
+            "Возвращает прогноз, средний дневной расход, "
+            "дней до конца и флаг 'is_enough' (хватит ли денег). "
+            "Используй для вопросов 'хватит ли мне до зарплаты', 'достаточно ли денег'."
+        ),
+        args_schema=ForecastBalanceInput,
+
+    )
+
+
+
+
 
 
