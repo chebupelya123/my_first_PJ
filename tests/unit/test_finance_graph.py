@@ -95,3 +95,5 @@ async def test_agent_uses_savings_plan(session: AsyncSession) -> None:
 
     assert ("откладывать" in answer.lower() or "месяц" in answer.lower()
             or "50000" in answer.lower() or "накопить" in answer.lower())
+
+

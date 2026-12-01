@@ -115,7 +115,8 @@ def build_saving_plan_tool(session: AsyncSession) -> StructuredTool:
         coroutine=_call,
         name="saving_plan",
         description=(
-            "План накоплений: сколько откладывать в месяц, чтобы накопить target_amount к target_date. "
+            "План накоплений: сколько откладывать в месяц, чтобы накопить "
+            "target_amount к target_date. "
         "Аргументы: target_amount (Decimal), target_date (YYYY-MM-DD). "
         "ВАЖНО: target_date — это КОНЕЦ периода. "
         "Пример: 'к декабрю 2025' → target_date='2025-12-31' (НЕ '2025-12-01'). "

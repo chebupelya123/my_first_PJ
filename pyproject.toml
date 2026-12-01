@@ -16,6 +16,8 @@ dependencies = [
     "nicegui>=2.8",
     "langgraph>=1.2.24",
     "langchain-ollama>=1.2.0",
+    "langchain-groq>=1.2.1",
+    "python-dotenv>=1.2.4",
 ]
 
 [dependency-groups]
