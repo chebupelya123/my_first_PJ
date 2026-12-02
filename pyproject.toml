@@ -18,6 +18,8 @@ dependencies = [
     "langchain-ollama>=1.2.0",
     "langchain-groq>=1.2.1",
     "python-dotenv>=1.2.4",
+    "mcp>=2.3.0",
+    "fastmcp>=4.2.6",
 ]
 
 [dependency-groups]

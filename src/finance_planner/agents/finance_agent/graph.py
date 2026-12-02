@@ -1,19 +1,19 @@
 from typing import Annotated, TypedDict
 
-from langchain_core.messages import BaseMessage,SystemMessage
+from langchain_core.messages import BaseMessage, SystemMessage
 from langchain_groq import ChatGroq
 from langgraph.graph import END, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
 from sqlalchemy.ext.asyncio import AsyncSession
-from finance_planner.config import settings
+
 from finance_planner.agents.finance_agent.tools import (
     build_check_budgets_tool,
     build_forecast_balance_tool,
     build_saving_plan_tool,
     build_sum_by_category_tool,
 )
-
+from finance_planner.config import settings
 
 
 class AgentState(TypedDict):
@@ -33,14 +33,14 @@ def build_graph(session: AsyncSession):
         api_key=settings.groq_api_key,
     ).bind_tools(tools)
 
-    FINANCE_SYSTEM_PROMPT = SystemMessage(content=(
+    finance_system_prompt = SystemMessage(content=(
         "Ты — финансовый ассистент. Сегодня 2025 год. "
         "Если пользователь говорит 'в январе' без года — используй 2025. "
         "ВСЕГДА вызывай tool для вопросов про суммы/расходы."
     ))
 
     async def call_llm(state: AgentState) -> AgentState:
-        response = await llm.ainvoke([FINANCE_SYSTEM_PROMPT, *state["messages"]])
+        response = await llm.ainvoke([finance_system_prompt, *state["messages"]])
         return {"messages": [response]}
 
     def should_continue(state: AgentState) -> str:

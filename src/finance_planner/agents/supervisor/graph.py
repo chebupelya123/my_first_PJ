@@ -1,5 +1,5 @@
 from typing import Annotated, TypedDict
-from finance_planner.config import settings
+
 from langchain_core.messages import BaseMessage, SystemMessage
 from langchain_groq import ChatGroq
 from langgraph.graph import END, StateGraph
@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from finance_planner.agents.finance_agent.graph import build_graph as build_finance_agent
 from finance_planner.agents.schedule_agent.graph import build_schedule_agent
+from finance_planner.config import settings
 
 
 class SupervisorState(TypedDict):
