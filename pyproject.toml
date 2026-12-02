@@ -20,6 +20,8 @@ dependencies = [
     "python-dotenv>=1.2.4",
     "mcp>=2.3.0",
     "fastmcp>=4.2.6",
+    "langchain-mcp-adapters>=0.1,<0.4",
+    "langchain[mcp]>=1.5.2",
 ]
 
 [dependency-groups]
