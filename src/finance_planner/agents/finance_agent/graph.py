@@ -1,10 +1,11 @@
+from typing import Annotated, TypedDict
+
 from langchain.mcp import MCPAdapter
 from langchain_core.messages import BaseMessage, SystemMessage
 from langchain_groq import ChatGroq
 from langgraph.graph import END, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
-from typing import Annotated, TypedDict
 
 from finance_planner.config import settings
 

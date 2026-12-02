@@ -1,14 +1,8 @@
-from datetime import date
-from decimal import Decimal
 
 import pytest
 from langchain_core.messages import HumanMessage
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from finance_planner.agents.supervisor.graph import build_supervisor
-from finance_planner.models.base import Base
-from finance_planner.models.transaction import Transaction
-
 
 
 @pytest.mark.asyncio
