@@ -7,7 +7,7 @@ from finance_planner.models.base import Base
 
 
 class Secret(Base):
-    __tablename__ = "secret"
+    __tablename__ = "secrets"
     id: Mapped[int] = mapped_column(primary_key=True)
     label: Mapped[str] = mapped_column(String(128))
     ciphertext: Mapped[bytes] = mapped_column(LargeBinary)

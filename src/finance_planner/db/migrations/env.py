@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 from finance_planner.config import settings
 from finance_planner.models.base import Base
 from finance_planner.models.budget import Budget  # noqa: F401
+from finance_planner.models.schedule import Event, Task  # noqa: F401
 from finance_planner.models.secret import Secret  # noqa: F401
 from finance_planner.models.transaction import Transaction  # noqa: F401
 from finance_planner.models.vault_meta import VaultMeta  # noqa: F401

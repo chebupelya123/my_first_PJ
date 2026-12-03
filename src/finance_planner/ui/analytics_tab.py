@@ -2,7 +2,7 @@ import httpx
 import plotly.graph_objects as go
 from nicegui import ui
 
-API_BASE="http://127.0.0.1:8000"
+API_BASE="http://127.0.0.1:8001"
 
 
 async def fetch_by_category(start: str, end: str) -> list[dict]:

@@ -9,7 +9,7 @@ from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
 from langgraph.types import interrupt
 from pydantic import BaseModel
-from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from finance_planner.agents.schedule_agent.tools import build_get_day_events_tool
 from finance_planner.config import settings
@@ -26,8 +26,14 @@ SCHEDULE_SYSTEM_PROMPT = SystemMessage(content=(
 ))
 
 
-def build_schedule_agent():
-    tools = [build_get_day_events_tool()]
+def build_schedule_agent(session: AsyncSession | None = None):
+    if session is None:
+        # Создаем временную сессию если не передана
+        temp_engine = create_async_engine(settings.database_url)
+        temp_session_maker = async_sessionmaker(temp_engine, expire_on_commit=False)
+        session = temp_session_maker()
+
+    tools = [build_get_day_events_tool(session)]
     llm = ChatGroq(
         model="openai/gpt-oss-120b",
         temperature=0,

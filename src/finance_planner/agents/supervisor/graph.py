@@ -4,10 +4,14 @@ from langchain_core.messages import BaseMessage, SystemMessage
 from langchain_groq import ChatGroq
 from langgraph.graph import END, StateGraph
 from langgraph.graph.message import add_messages
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from finance_planner.agents.finance_agent.graph import build_graph as build_finance_agent
 from finance_planner.agents.schedule_agent.graph import build_schedule_agent
 from finance_planner.config import settings
+
+engine = create_async_engine(settings.database_url)
+SessionLocal = async_sessionmaker(engine, expire_on_commit=False)
 
 
 class SupervisorState(TypedDict):
@@ -22,7 +26,8 @@ SUPERVISOR_PROMPT = """Ты — роутер. Определи, к какому 
 Верни ОДНО слово: finance, schedule или FINISH."""
 async def build_supervisor(checkpointer=None):
     finance_agent = await build_finance_agent()
-    schedule_agent = build_schedule_agent()
+    async with SessionLocal() as session:
+        schedule_agent = build_schedule_agent(session)
     llm = ChatGroq(
         model="openai/gpt-oss-120b",
         temperature=0,

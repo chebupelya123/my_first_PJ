@@ -1,10 +1,13 @@
+import subprocess
+import sys
+
 import httpx
 from nicegui import ui
 
 from finance_planner.ui.analytics_tab import render_analytics_tab
 from finance_planner.ui.vault_tab import render_vault_tab
 
-API_BASE = "http://127.0.0.1:8000"
+API_BASE = "http://127.0.0.1:8001"
 
 
 async def fetch_transactions() -> list[dict]:
@@ -121,9 +124,12 @@ async def index() -> None:
         with ui.tab_panel(tab_vault):
             await render_vault_tab()
 
-
-
-
-
-
-ui.run(title="Finance Planner", port=8080)
+if __name__ in {"__main__", "__mp_main__"}:
+    api_process = subprocess.Popen([
+        sys.executable, "-m", "uvicorn", "finance_planner.main:app",
+        "--host", "127.0.0.1", "--port", "8001",
+    ])
+    try:
+        ui.run(native=True, port=8080)
+    finally:
+        api_process.terminate()
