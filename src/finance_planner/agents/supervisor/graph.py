@@ -20,9 +20,8 @@ SUPERVISOR_PROMPT = """Ты — роутер. Определи, к какому 
 - "FINISH" — если вопрос уже отвечен.
 
 Верни ОДНО слово: finance, schedule или FINISH."""
-
-def build_supervisor():
-    finance_agent = build_finance_agent()
+async def build_supervisor(checkpointer=None):
+    finance_agent = await build_finance_agent()
     schedule_agent = build_schedule_agent()
     llm = ChatGroq(
         model="openai/gpt-oss-120b",
@@ -54,16 +53,15 @@ def build_supervisor():
     graph.add_node("router", router)
     graph.add_node("finance", call_finance)
     graph.add_node("schedule", call_schedule)
-
     graph.set_entry_point("router")
-    graph.add_conditional_edges(
-        "router",
-        lambda s: s["next"],
-        {"finance": "finance", "schedule": "schedule", "FINISH": END},
-    )
+    graph.add_conditional_edges("router", lambda s: s["next"], {...})
     graph.add_edge("finance", END)
     graph.add_edge("schedule", END)
 
-    return graph.compile()
+    return graph.compile(checkpointer=checkpointer)
+
+
+
+
 
 
