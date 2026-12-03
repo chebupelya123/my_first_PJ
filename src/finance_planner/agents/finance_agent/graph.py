@@ -21,7 +21,7 @@ FINANCE_SYSTEM_PROMPT = SystemMessage(content=(
 ))
 
 
-async def build_graph():   # ← async, без session
+async def build_graph():
     adapter = MCPAdapter({
         "mcpServers": {
             "finance": {

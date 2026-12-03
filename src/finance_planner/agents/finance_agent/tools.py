@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from finance_planner.services.analytics_service import AnalyticsService
 from finance_planner.services.budget_service import BudgetService
+from finance_planner.services.report_service import WeeklyReportService
 
 
 class SumByCategoryInput(BaseModel):
@@ -124,6 +125,32 @@ def build_saving_plan_tool(session: AsyncSession) -> StructuredTool:
         ),
         args_schema=SavingPlanInput,
     )
+
+class WeeklyReportInput(BaseModel):
+    end_date: str | None = None
+
+async def _get_weekly_report_impl(session: AsyncSession,
+                                  end_date: str | None=None) -> dict:
+    service = WeeklyReportService(session)
+    end = date.fromisoformat(end_date) if end_date else None
+    return await service.build_weekly_report(end=end)
+
+def build_weekly_report_tool(session: AsyncSession) -> StructuredTool:
+    async def _call(end_date: str | None=None) -> dict:
+        return await _get_weekly_report_impl(session, end_date)
+    return StructuredTool(
+        coroutine=_call,
+        name="weekly_report",
+        description=(
+            "Отчёт за последние 7 дней (или за указанную дату). "
+            "Возвращает: доходы, расходы по категориям, баланс, аномалии (рост > 50%). "
+            "Аргумент: end_date (YYYY-MM-DD, опционально, по умолчанию — сегодня). "
+            "Используй для вопросов 'как прошла неделя', 'итоги за неделю', 'где я перерасходую'."
+        ),
+        args_schema=WeeklyReportInput,
+    )
+
+
 
 
 

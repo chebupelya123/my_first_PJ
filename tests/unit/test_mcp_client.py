@@ -15,4 +15,4 @@ async def test_mcp_client_gets_tools() -> None:
     })
     tools = await adapter.list_tools()
     print(f"TOOLS: {[t.name for t in tools]}")
-    assert len(tools) == 4
+    assert len(tools) == 5

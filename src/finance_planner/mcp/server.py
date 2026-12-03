@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from finance_planner.config import settings
 from finance_planner.services.analytics_service import AnalyticsService
 from finance_planner.services.budget_service import BudgetService
+from finance_planner.services.report_service import WeeklyReportService
 
 mcp = FastMCP("finance-tools")
 
@@ -60,6 +61,14 @@ async def savings_plan(target_amount: str, target_date: str) -> dict:
             Decimal(target_amount),
             date.fromisoformat(target_date),
         )
+
+@mcp.tool()
+async def get_weekly_report(end_date: str = "") -> dict:
+    """Отчёт за последние 7 дней (или за указанную дату)."""
+    async with SessionLocal() as session:
+        service = WeeklyReportService(session)
+        end = date.fromisoformat(end_date) if end_date else None
+        return await service.build_weekly_report(end=end)
 
 
 if __name__ == "__main__":
