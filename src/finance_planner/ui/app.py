@@ -7,7 +7,7 @@ from nicegui import ui
 from finance_planner.ui.analytics_tab import render_analytics_tab
 from finance_planner.ui.vault_tab import render_vault_tab
 
-API_BASE = "http://127.0.0.1:8001"
+API_BASE = "http://127.0.0.1:8000"
 
 
 async def fetch_transactions() -> list[dict]:
